@@ -106,6 +106,9 @@ void Session::onConnectedCb(void* ud) {
 void Session::onDisconnectedCb(void* ud) {
     auto* self = static_cast<Session*>(ud);
     self->closed_.store(true, std::memory_order_release);
+#ifdef TAILREMOTE_GAMEPAD
+    self->gamepad_.deactivate();
+#endif
 }
 
 void Session::onRequestKeyframeCb(void* ud) {
@@ -139,6 +142,12 @@ void Session::onDataChannelMessageCb(void* ud, const uint8_t* data, size_t len) 
     if (!data || len == 0) return;
     self->peerEventCount_.fetch_add(1, std::memory_order_relaxed);
     if (data[0] != '{') {
+#ifdef TAILREMOTE_GAMEPAD
+        if (data[0] == GamepadState::tag) {
+            self->gamepad_.receive(data, len);
+            return;
+        }
+#endif
         if (data[0] >= 0x01 && data[0] <= 0x06) {
             self->input_.receiveBinary(data, len);
             return;

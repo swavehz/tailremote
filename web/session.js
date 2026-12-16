@@ -2,6 +2,7 @@ import { createJitterBufferController, setViewerOffer, supportsEfficientHEVC } f
 import { api } from './api.js';
 import { t } from './i18n.js';
 import { inputSender } from './input.js';
+import { startPadForwarding } from './gamepad.js';
 import {
   $,
   clearCompletedUpdateVersion,
@@ -189,6 +190,7 @@ export function initSession({
   getInput,
   getTransfer,
 }) {
+  const gamepadEnabled = new URLSearchParams(location.search).get('gamepad') === '1';
   const video = $('screen');
   const stage = $('stage');
   const panel = $('panel');
@@ -275,6 +277,7 @@ export function initSession({
   function retire(session, pageExit = false) {
     if (!session) return;
     session.stopJb?.();
+    session.stopGamepad?.();
     clearFirstFrameWatchdog(session, false);
     session.sendInput?.cancelPending?.();
     if (session === current) getInput().releaseAll({ cancelPaste: true });
@@ -370,6 +373,9 @@ export function initSession({
         id: null,
       };
       current = session;
+      if (host.platform === 'windows' && gamepadEnabled) {
+        session.stopGamepad = startPadForwarding(pc, channel, mouseChannel, () => current === session);
+      }
       startSlowConnectDiag(session);
       const onDisplayConfigChanged = onDisplayChange(session);
       const directionSwitched = () => {
@@ -379,6 +385,7 @@ export function initSession({
         clearFirstFrameWatchdog(session, true);
         ++version;
         current = null;
+        session.stopGamepad?.();
         session.sendInput?.cancelPending?.();
         getInput().releaseAll({ cancelPaste: true });
         session.pc.close();

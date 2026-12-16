@@ -153,6 +153,11 @@ CheckResult checkForUpdates(const std::string& resolvedLang, bool manual,
                             const std::wstring& manifestUrlOverride) {
     CheckResult res;
     res.currentVersion = currentVersion();
+#ifdef TAILREMOTE_GAMEPAD
+    // Do not offer upstream binaries that would replace the Xbox build.
+    res.ok = true;
+    return res;
+#endif
 
     std::string body, err;
     const std::wstring url = manifestUrlOverride.empty() ? std::wstring(kManifestUrl) : manifestUrlOverride;

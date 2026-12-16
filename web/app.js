@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { gamepadRoute } from './gamepad.js';
 import { viewerMatchTarget } from './display-mode.js';
 import { initLanguage, onLanguageChange, t } from './i18n.js';
 import { createZoom, createDesktopView } from './zoom.js';
@@ -333,7 +334,7 @@ function startViewer() {
         return;
       }
       if (fellBackFromRoute) {
-        history.replaceState(null, '', '/display/' + encodeURIComponent(next.id));
+        history.replaceState(null, '', gamepadRoute('/display/' + encodeURIComponent(next.id)));
       }
       await selectDisplay(next, false, generation);
     } catch (error) {
@@ -387,9 +388,9 @@ function startViewer() {
     const hostCodecs = Array.isArray(host.codecs) ? host.codecs : [];
     if (prefs.codec !== 'auto' && !hostCodecs.includes(prefs.codec)) prefs.codec = 'auto';
     localStorage.setItem('tailremote.lastDisplay', display.id);
-    const path = '/display/' + encodeURIComponent(display.id);
+    const path = gamepadRoute('/display/' + encodeURIComponent(display.id));
     if (push) history.pushState(null, '', path);
-    else if (location.pathname !== path) history.replaceState(null, '', path);
+    else if (location.pathname + location.search !== path) history.replaceState(null, '', path);
     document.title =
       host.displays.length > 1
         ? host.name + ' · ' + display.name + ' · TailRemote'
@@ -456,7 +457,7 @@ function startViewer() {
         } else {
           const fallback = status.displays.find((d) => d.primary) || status.displays[0];
           if (fallback) {
-            history.replaceState(null, '', '/display/' + encodeURIComponent(fallback.id));
+            history.replaceState(null, '', gamepadRoute('/display/' + encodeURIComponent(fallback.id)));
             await selectDisplay(fallback, false, beginSelection(), false);
           } else {
             panels?.closePanel();

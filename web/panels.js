@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { gamepadRoute } from './gamepad.js';
 import { displayModeControls, getDisplayModeVersion, viewerMatchTarget, windowsDisplayModes } from './display-mode.js';
 import { t } from './i18n.js';
 
@@ -271,7 +272,7 @@ export function installPanels({
                 const fallback = refreshed.displays.find((item) => item.primary) || refreshed.displays[0];
                 if (fallback) await selectDisplay(fallback, true);
                 else {
-                  history.replaceState(null, '', '/');
+                  history.replaceState(null, '', gamepadRoute('/'));
                   await load();
                 }
               }

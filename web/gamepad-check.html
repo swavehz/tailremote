@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cek gamepad — TailRemote Xbox</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 1rem/1.55 system-ui, sans-serif; margin: 2rem auto; max-width: 36rem; padding: 0 1rem; }
+    h1 { font-size: 1.6rem; }
+    li { margin-block: .65rem; }
+  </style>
+</head>
+<body>
+  <h1>Cek gamepad di browser</h1>
+  <p>Di perangkat viewer, tekan tombol A dan gerakkan stik. Halaman ini tidak membuka stream atau mengirim input ke host.</p>
+  <p id="status" role="status">Memeriksa Gamepad API…</p>
+  <ul id="pads" aria-label="Controller yang terdeteksi"></ul>
+  <p><a href="/?gamepad=1">Buka viewer dengan gamepad aktif</a></p>
+  <script type="module">
+    const status = document.querySelector('#status');
+    const list = document.querySelector('#pads');
+    let previous = '';
+    function sample() {
+      const present = [];
+      let message;
+      if (!window.isSecureContext || typeof navigator.getGamepads !== 'function') {
+        message = 'Gamepad API tidak tersedia.';
+      } else {
+        try {
+          for (const pad of navigator.getGamepads()) {
+            if (!pad?.connected) continue;
+            const mapping = pad.mapping === 'standard' ? 'standard' : 'non-standard';
+            const pressed = pad.buttons.flatMap((button, i) => button.pressed ? [i] : []).join(', ') || '—';
+            const axes = pad.axes.slice(0, 4).map(axis => axis.toFixed(2)).join(', ');
+            present.push(`Gamepad ${pad.index + 1} · Mapping: ${mapping} · Tombol aktif: ${pressed} · Stik: ${axes || '—'}`);
+          }
+          message = present.length ? `Terdeteksi: ${present.length} gamepad.` : 'Tidak terdeteksi.';
+        } catch {
+          message = 'Browser menolak akses gamepad.';
+        }
+      }
+      if (status.textContent !== message) status.textContent = message;
+      const signature = JSON.stringify(present);
+      if (previous !== signature) {
+        previous = signature;
+        list.replaceChildren(...present.map(text => Object.assign(document.createElement('li'), { textContent: text })));
+      }
+    }
+    sample();
+    window.setInterval(sample, 125);
+  </script>
+</body>
+</html>

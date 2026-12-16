@@ -7,6 +7,9 @@ TailRemote links against the following third-party open-source library:
 | Component | Platform | License | Source |
 |---|---|---|---|
 | **Mbed TLS** | macOS, Windows | Apache-2.0 OR GPL-2.0-or-later | https://github.com/Mbed-TLS/mbedtls |
+| **ViGEmClient** (optional Xbox build) | Windows | MIT | https://github.com/nefarius/ViGEmClient |
+
+Xbox builds include the full ViGEmClient license as `ViGEmClient-LICENSE.txt`.
 
 ### Optional Runtime Downloads (Not Bundled)
 
